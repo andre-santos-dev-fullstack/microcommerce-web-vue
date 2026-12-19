@@ -1,3 +1,4 @@
+import { limits } from '@/config/limits'
 import { gatewayApi } from '@/services/api'
 import type {
   CreateProductRequest,
@@ -13,6 +14,26 @@ export const catalogService = {
   async list(query: PageQuery = {}, signal?: AbortSignal): Promise<Product[]> {
     const { data } = await gatewayApi.get<Product[]>('/api/products', { params: query, signal })
     return data
+  },
+
+  /**
+   * Todos os produtos, para seletores. Páginas de 100 (o máximo da API), uma de cada vez, até a
+   * última ou até `maxPages`. `truncated` indica que havia mais do que o carregado.
+   */
+  async listAll(
+    signal?: AbortSignal,
+    maxPages = 10,
+  ): Promise<{ products: Product[]; truncated: boolean }> {
+    const pageSize = limits.pageSizeMax
+    const products: Product[] = []
+
+    for (let page = 1; page <= maxPages; page++) {
+      const items = await this.list({ page, pageSize }, signal)
+      products.push(...items)
+      if (items.length < pageSize) return { products, truncated: false }
+    }
+
+    return { products, truncated: true }
   },
 
   /** GET /api/products/{id} — 404 se não existir. */

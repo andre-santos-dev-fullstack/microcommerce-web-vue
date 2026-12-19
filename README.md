@@ -5,8 +5,9 @@ Painel administrativo para testar e demonstrar o
 backend de microserviços em .NET: catálogo, pedidos, notificações e saúde dos serviços.
 
 > Em construção. Concluídas: Etapa 0 (backend analisado em
-> [docs/analise-backend.md](docs/analise-backend.md)), Etapa 1 (layout e design system) e Etapa 2
-> (catálogo). Em desenvolvimento, a vitrine dos componentes fica em http://localhost:5173/dev/ui.
+> [docs/analise-backend.md](docs/analise-backend.md)), Etapa 1 (layout e design system), Etapa 2
+> (catálogo) e Etapa 3 (pedidos). Em desenvolvimento, a vitrine dos componentes fica em
+> http://localhost:5173/dev/ui.
 
 ## Telas
 
@@ -24,6 +25,22 @@ Adaptações ao contrato do Catalog Service:
   `PUT /api/products/{id}/stock`, que substitui a quantidade (não soma).
 - **Disponibilidade** consulta o mesmo endpoint que o Order Service usa ao validar um pedido, e não
   reserva nada.
+
+### Pedidos (`/orders`, `/orders/:id`)
+
+Listagem paginada (mais recentes primeiro), consulta por ID, criação com seleção de produtos e
+quantidades, detalhe com itens e total, e cancelamento com confirmação.
+
+- **Criação:** o seletor carrega o catálogo inteiro (páginas de 100, uma por vez) e mostra preço e
+  estoque de cada produto. Quantidade acima do estoque gera um aviso, mas não bloqueia: a decisão é
+  do Order Service, e a recusa (422) aparece com os motivos que ele devolve. Se o Catalog estiver
+  fora, o Order responde 503 e o painel mostra a mensagem dele.
+- **Total estimado:** o preço final vem do catálogo no momento da criação; o painel só estima.
+- **Status:** o domínio só tem `Created` e `Cancelled`. O filtro por status vale para a página
+  carregada (a API não filtra).
+- **Consulta por ID:** a API exige o ID completo; o resumo de 8 caracteres só é resolvido entre os
+  pedidos da página atual.
+- **Cancelamento:** não publica evento nem mexe em estoque (o pedido nunca reservou estoque).
 
 ## Design system
 

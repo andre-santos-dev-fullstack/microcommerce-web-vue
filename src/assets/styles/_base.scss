@@ -42,6 +42,16 @@ h2,
   margin-bottom: $space-6;
 }
 
+// Link "← Lista" acima do título nas telas de detalhe.
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  margin-bottom: $space-2;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
 // Permite que texto longo encolha dentro de flex/grid (com text-overflow).
 .min-w-0 {
   min-width: 0;

@@ -179,15 +179,6 @@ async function confirmDelete(): Promise<void> {
 @use '@/assets/styles/tokens' as *;
 @use '@/assets/styles/mixins' as *;
 
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: $space-1;
-  margin-bottom: $space-2;
-  font-size: $font-size-sm;
-  color: $color-text-secondary;
-}
-
 .detail-grid {
   display: grid;
   gap: $space-5;

@@ -37,9 +37,21 @@ const pages: RouteRecordRaw[] = [
   },
   {
     path: 'orders',
-    name: 'orders',
-    component: () => import('@/modules/orders/views/OrderListView.vue'),
     meta: { title: 'Pedidos' },
+    children: [
+      {
+        path: '',
+        name: 'orders',
+        component: () => import('@/modules/orders/views/OrderListView.vue'),
+      },
+      {
+        path: ':id',
+        name: 'order-detail',
+        component: () => import('@/modules/orders/views/OrderDetailView.vue'),
+        props: true,
+        meta: { title: 'Pedido' },
+      },
+    ],
   },
   {
     path: 'notifications',
