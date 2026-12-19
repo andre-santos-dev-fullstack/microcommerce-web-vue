@@ -6,8 +6,9 @@ backend de microserviços em .NET: catálogo, pedidos, notificações e saúde d
 
 > Em construção. Concluídas: Etapa 0 (backend analisado em
 > [docs/analise-backend.md](docs/analise-backend.md)), Etapa 1 (layout e design system), Etapa 2
-> (catálogo), Etapa 3 (pedidos), Etapa 4 (acompanhamento do pedido) e Etapa 5 (dashboard). Em
-> desenvolvimento, a vitrine dos componentes fica em http://localhost:5173/dev/ui.
+> (catálogo), Etapa 3 (pedidos), Etapa 4 (acompanhamento do pedido), Etapa 5 (dashboard) e Etapa 6
+> (notificações e integrações). Em desenvolvimento, a vitrine dos componentes fica em
+> http://localhost:5173/dev/ui.
 
 ## Telas
 
@@ -78,6 +79,33 @@ porque o registro de notificações, em memória, se perdeu num reinício).
   da tela (requisições em andamento são canceladas) e enquanto a aba do navegador está oculta.
 - **Relógio:** a idade do pedido é calculada com o relógio do Order Service (cabeçalho `Date` do
   health check), não o do navegador, porque containers e VMs podem estar com a hora diferente.
+
+### Notificações (`/notifications`)
+
+Lista as notificações processadas pelo Notification Service (`GET /api/notifications`, 20, 50 ou 100
+mais recentes), com assunto, destinatário, pedido (link para o acompanhamento), total, data e
+correlation ID.
+
+- O endpoint existe só no próprio serviço, fora do Gateway e sem CORS: o painel o acessa pelo proxy
+  do Vite (`/_services/notification`).
+- O registro é em memória e por instância: some quando o serviço reinicia. A tela diz isso; nada é
+  simulado nem completado pelo painel.
+
+### Integrações (`/integrations`)
+
+Estado do API Gateway, dos três serviços e do RabbitMQ, atualizado a cada 30 s (pausável; para com a
+aba oculta e ao sair da tela).
+
+- **Fluxo de um pedido:** diagrama com a requisição síncrona (Painel → Gateway → Order → Catalog) e o
+  evento assíncrono (Order → RabbitMQ → Notification), cada nó com o estado atual.
+- **Sondas por serviço:** `/health/live` (processo), `/health/ready` (dependências essenciais) e
+  `/health` (todos os checks), com o que cada uma verifica naquele serviço e o HTTP devolvido. O
+  Gateway não tem checks: uma sonda basta, e ela não diz nada sobre os serviços atrás dele.
+- **Estados:** saudável (`Healthy`), degradado (`Degraded`, ex.: outbox atrasado), indisponível
+  (`Unhealthy` ou sem conexão) e desconhecido (sem resposta interpretável).
+- **RabbitMQ:** sinal indireto, sempre marcado como tal. Vem da readiness do Notification Service,
+  cujo único check essencial é a conexão com o broker, e cai para degradado se o outbox do Order tem
+  eventos represados. Com o Notification fora, fica desconhecido; nunca é deduzido do Gateway.
 
 ## Design system
 

@@ -9,6 +9,7 @@ import AppEmptyState from '@/components/common/AppEmptyState.vue'
 import AppLoading from '@/components/common/AppLoading.vue'
 import AppModal from '@/components/common/AppModal.vue'
 import AppStatusBadge from '@/components/common/AppStatusBadge.vue'
+import type { StockLevel } from '@/config/catalog'
 import { useToastStore } from '@/stores/toast'
 import type { OrderStatus } from '@/types/api'
 import type { HealthState } from '@/types/health'
@@ -29,6 +30,7 @@ const tableLoading = ref(false)
 
 const healthStates: HealthState[] = ['healthy', 'degraded', 'unhealthy', 'unknown']
 const orderStatuses: OrderStatus[] = ['Created', 'Cancelled']
+const stockLevels: StockLevel[] = ['ok', 'low', 'out']
 
 const columns: TableColumn[] = [
   { key: 'id', label: 'Pedido' },
@@ -99,6 +101,7 @@ function confirmDelete(): void {
       <div class="card-body d-flex flex-wrap gap-2">
         <AppStatusBadge v-for="s in orderStatuses" :key="s" kind="order" :value="s" />
         <AppStatusBadge v-for="s in healthStates" :key="s" kind="health" :value="s" />
+        <AppStatusBadge v-for="s in stockLevels" :key="s" kind="stock" :value="s" />
       </div>
     </section>
 

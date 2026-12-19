@@ -3,12 +3,26 @@ import type { HealthState } from '@/types/health'
 
 export type ComponentKey = ServiceName | 'rabbitmq'
 
+export interface ProbeDefinition {
+  probe: HealthProbe
+  /** O que esta sonda verifica neste serviço, conforme os checks registrados no backend. */
+  meaning: string
+}
+
 export interface ServiceDefinition {
   key: ServiceName
   name: string
   /** O que o health check consultado cobre, conforme os checks registrados no backend. */
   covers: string
+  /** Sonda que define o estado do serviço no resumo. */
   probe: HealthProbe
+  /** Sondas mostradas no painel de integrações. */
+  probes: readonly ProbeDefinition[]
+}
+
+const LIVE: ProbeDefinition = {
+  probe: 'health/live',
+  meaning: 'O processo responde; nenhuma dependência é consultada.',
 }
 
 /**
@@ -25,24 +39,56 @@ export const SERVICES: readonly ServiceDefinition[] = [
     name: 'API Gateway',
     covers: 'Processo do Gateway (não verifica os serviços atrás dele).',
     probe: 'health',
+    // Sem checks registrados, live, ready e health respondem igual: uma sonda basta.
+    probes: [
+      {
+        probe: 'health',
+        meaning: 'O processo do Gateway responde. Não consulta os serviços para onde ele roteia.',
+      },
+    ],
   },
   {
     key: 'catalog',
     name: 'Catalog Service',
     covers: 'Processo e banco do catálogo.',
     probe: 'health',
+    probes: [
+      LIVE,
+      { probe: 'health/ready', meaning: 'Banco do catálogo (PostgreSQL) acessível.' },
+      { probe: 'health', meaning: 'Todos os checks: hoje, só o banco do catálogo.' },
+    ],
   },
   {
     key: 'order',
     name: 'Order Service',
     covers: 'Processo, banco de pedidos e entrega do outbox.',
     probe: 'health',
+    probes: [
+      LIVE,
+      {
+        probe: 'health/ready',
+        meaning:
+          'Banco de pedidos acessível. O RabbitMQ fica de fora: com o outbox, o serviço aceita pedidos sem ele.',
+      },
+      {
+        probe: 'health',
+        meaning:
+          'Banco, MassTransit e outbox: Degraded quando há eventos sem entrega há mais de 30 s.',
+      },
+    ],
   },
   {
     key: 'notification',
     name: 'Notification Service',
     covers: 'Processo e conexão com o RabbitMQ.',
     probe: 'health/ready',
+    probes: [
+      LIVE,
+      {
+        probe: 'health/ready',
+        meaning: 'Conexão do MassTransit com o RabbitMQ, o único check essencial do serviço.',
+      },
+    ],
   },
 ]
 
@@ -55,6 +101,8 @@ export interface ComponentStatus {
   /** Estado deduzido de outro serviço, não consultado no próprio componente. */
   indirect: boolean
   checkedAt: Date | null
+  /** Resultado de cada sonda, quando o levantamento é detalhado (painel de integrações). */
+  probes?: { probe: HealthProbe; meaning: string; result: HealthResult | undefined }[]
 }
 
 /**
