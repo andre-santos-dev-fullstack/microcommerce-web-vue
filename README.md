@@ -6,10 +6,24 @@ backend de microserviços em .NET: catálogo, pedidos, notificações e saúde d
 
 > Em construção. Concluídas: Etapa 0 (backend analisado em
 > [docs/analise-backend.md](docs/analise-backend.md)), Etapa 1 (layout e design system), Etapa 2
-> (catálogo), Etapa 3 (pedidos) e Etapa 4 (acompanhamento do pedido). Em desenvolvimento, a
-> vitrine dos componentes fica em http://localhost:5173/dev/ui.
+> (catálogo), Etapa 3 (pedidos), Etapa 4 (acompanhamento do pedido) e Etapa 5 (dashboard). Em
+> desenvolvimento, a vitrine dos componentes fica em http://localhost:5173/dev/ui.
 
 ## Telas
+
+### Dashboard (`/`)
+
+Totais de produtos e pedidos, pedidos criados e cancelados, últimos pedidos, produtos com estoque
+baixo e status dos serviços, tudo com dados reais. Cada bloco carrega e falha sozinho: com o
+Catalog fora, os pedidos continuam aparecendo.
+
+- **Totais:** as APIs não informam contagem, então o painel lê as listagens inteiras (páginas de
+  100, uma por vez, até 1.000 registros de cada). Acima disso, o total aparece como mínimo ("1.000+").
+- **Pendentes/concluídos:** não existem no domínio. Os indicadores são os status reais, Criado e
+  Cancelado.
+- **Status dos serviços:** health check do Gateway e de cada serviço, e o RabbitMQ como sinal
+  indireto (readiness do Notification Service, cujo único check essencial é a conexão com o
+  broker). Serviço que não responde aparece como indisponível; sem como avaliar, como desconhecido.
 
 ### Catálogo (`/catalog`, `/catalog/:id`)
 

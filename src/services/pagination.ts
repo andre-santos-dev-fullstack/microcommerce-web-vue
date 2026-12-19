@@ -31,3 +31,24 @@ export async function fetchPage<T>(
 
   return { items, page, pageSize, hasNext }
 }
+
+/**
+ * Todos os registros, uma página por vez (sem rajada de requisições), até a última ou até
+ * `maxPages`. `truncated` indica que pode haver mais do que o carregado.
+ */
+export async function fetchAll<T>(
+  fetcher: Fetcher<T>,
+  pageSize: number,
+  maxPages: number,
+  signal?: AbortSignal,
+): Promise<{ items: T[]; truncated: boolean }> {
+  const items: T[] = []
+
+  for (let page = 1; page <= maxPages; page++) {
+    const batch = await fetcher({ page, pageSize }, signal)
+    items.push(...batch)
+    if (batch.length < pageSize) return { items, truncated: false }
+  }
+
+  return { items, truncated: true }
+}
