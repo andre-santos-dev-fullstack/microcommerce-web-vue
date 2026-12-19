@@ -32,6 +32,19 @@ const columns: TableColumn[] = [
   { key: 'correlationId', label: 'Correlation ID', class: 'd-none d-xl-table-cell' },
 ]
 
+// O serviço fica fora do Gateway: o painel o alcança pelo proxy do Vite (/_services/notification).
+const errorDescription = computed(() => {
+  const status = error.value?.status
+  if (status === 502) {
+    return 'O serviço não aceitou conexão. O painel o acessa pelo proxy do Vite (/_services/notification), fora do Gateway.'
+  }
+  // 404 do próprio Vite: o proxy não existe (NOTIFICATION_SERVICE_URL ausente).
+  if (status === 404) {
+    return 'O proxy /_services/notification não está configurado. Confira NOTIFICATION_SERVICE_URL no .env.'
+  }
+  return error.value?.message
+})
+
 // O evento não tem outro identificador único na tela; o EventId é único por notificação.
 const rows = computed(() => records.value.map((r) => ({ ...r, id: r.eventId })))
 
@@ -88,11 +101,7 @@ watch(count, load)
       <AppEmptyState
         :icon="ServerOff"
         title="Notification Service sem resposta"
-        :description="
-          error.status === 502
-            ? 'O serviço não aceitou conexão. Ele roda fora do Gateway; o painel o acessa pelo proxy do Vite (/_services/notification).'
-            : error.message
-        "
+        :description="errorDescription"
       >
         <AppButton variant="light" @click="load">Tentar de novo</AppButton>
       </AppEmptyState>

@@ -6,14 +6,14 @@ deduzido só pelo nome.
 
 ## Serviços e portas
 
-| Serviço              | `dotnet run` | Docker (host) | Exposto ao navegador?                          |
-| -------------------- | ------------ | ------------- | ---------------------------------------------- |
-| API Gateway (YARP)   | 5000         | 5000          | Sim, com CORS para `localhost:5173` e `:3000`  |
-| Catalog Service      | 5001         | 5001          | Não (sem CORS)                                 |
-| Order Service        | 5002         | 5002          | Não (sem CORS)                                 |
-| Notification Service | 5003         | 5003          | Não (sem CORS)                                 |
-| RabbitMQ             | —            | 5672 / 15672  | Não (management exige usuário e senha)         |
-| PostgreSQL           | —            | 5433          | Não                                            |
+| Serviço              | `dotnet run` | Docker (host) | Exposto ao navegador?                         |
+| -------------------- | ------------ | ------------- | --------------------------------------------- |
+| API Gateway (YARP)   | 5000         | 5000          | Sim, com CORS para `localhost:5173` e `:3000` |
+| Catalog Service      | 5001         | 5001          | Não (sem CORS)                                |
+| Order Service        | 5002         | 5002          | Não (sem CORS)                                |
+| Notification Service | 5003         | 5003          | Não (sem CORS)                                |
+| RabbitMQ             | —            | 5672 / 15672  | Não (management exige usuário e senha)        |
+| PostgreSQL           | —            | 5433          | Não                                           |
 
 O Gateway só roteia `/api/products/**` → Catalog e `/api/orders/**` → Order, e expõe o próprio
 `/health`. Ele repassa e devolve o header `X-Correlation-Id` (exposto via CORS, junto com
@@ -23,47 +23,47 @@ O Gateway só roteia `/api/products/**` → Catalog e `/api/orders/**` → Order
 
 ### Catalog (`/api/products`, via Gateway)
 
-| Método | Rota                                     | Sucesso | Erros    |
-| ------ | ---------------------------------------- | ------- | -------- |
-| GET    | `/api/products?page=1&pageSize=20`       | 200     | —        |
-| GET    | `/api/products/{id}`                     | 200     | 404      |
-| POST   | `/api/products`                          | 201     | 400      |
-| PUT    | `/api/products/{id}` (nome, descrição, preço) | 200 | 400, 404 |
-| DELETE | `/api/products/{id}`                     | 204     | 404      |
-| GET    | `/api/products/{id}/availability?quantity=N` | 200 | 400, 404 |
-| PUT    | `/api/products/{id}/stock` (`{ quantity }`) | 200  | 400, 404 |
+| Método | Rota                                          | Sucesso | Erros    |
+| ------ | --------------------------------------------- | ------- | -------- |
+| GET    | `/api/products?page=1&pageSize=20`            | 200     | —        |
+| GET    | `/api/products/{id}`                          | 200     | 404      |
+| POST   | `/api/products`                               | 201     | 400      |
+| PUT    | `/api/products/{id}` (nome, descrição, preço) | 200     | 400, 404 |
+| DELETE | `/api/products/{id}`                          | 204     | 404      |
+| GET    | `/api/products/{id}/availability?quantity=N`  | 200     | 400, 404 |
+| PUT    | `/api/products/{id}/stock` (`{ quantity }`)   | 200     | 400, 404 |
 
 ### Order (`/api/orders`, via Gateway)
 
-| Método | Rota                             | Sucesso | Erros              |
-| ------ | -------------------------------- | ------- | ------------------ |
-| GET    | `/api/orders?page=1&pageSize=20` | 200     | —                  |
-| GET    | `/api/orders/{id}`               | 200     | 404                |
-| POST   | `/api/orders`                    | 201     | 400, 422, 503      |
+| Método | Rota                             | Sucesso | Erros                   |
+| ------ | -------------------------------- | ------- | ----------------------- |
+| GET    | `/api/orders?page=1&pageSize=20` | 200     | —                       |
+| GET    | `/api/orders/{id}`               | 200     | 404                     |
+| POST   | `/api/orders`                    | 201     | 400, 422, 503           |
 | POST   | `/api/orders/{id}/cancel`        | 200     | 400 (já cancelado), 404 |
 
 ### Notification (fora do Gateway)
 
-| Método | Rota                              | Sucesso |
-| ------ | --------------------------------- | ------- |
-| GET    | `/api/notifications?count=20` (1–100) | 200 |
+| Método | Rota                                  | Sucesso |
+| ------ | ------------------------------------- | ------- |
+| GET    | `/api/notifications?count=20` (1–100) | 200     |
 
 ### Health checks (todos os serviços e o Gateway)
 
-| Rota            | Significado                                                       | Resposta              |
-| --------------- | ----------------------------------------------------------------- | --------------------- |
-| `/health/live`  | O processo responde; nenhuma dependência consultada               | 200 `Healthy`         |
-| `/health/ready` | Dependências essenciais OK; `Degraded` conta como não pronto      | 200 ou 503            |
-| `/health`       | Todos os checks                                                   | 200 (`Healthy`/`Degraded`) ou 503 |
+| Rota            | Significado                                                  | Resposta                          |
+| --------------- | ------------------------------------------------------------ | --------------------------------- |
+| `/health/live`  | O processo responde; nenhuma dependência consultada          | 200 `Healthy`                     |
+| `/health/ready` | Dependências essenciais OK; `Degraded` conta como não pronto | 200 ou 503                        |
+| `/health`       | Todos os checks                                              | 200 (`Healthy`/`Degraded`) ou 503 |
 
 O corpo é **texto puro** (`Healthy`, `Degraded`, `Unhealthy`), sem detalhe por check.
 
-| Serviço      | Checks registrados                                                                 |
-| ------------ | ---------------------------------------------------------------------------------- |
-| Gateway      | Nenhum: só diz que o processo do Gateway responde, nada sobre os serviços atrás    |
-| Catalog      | `catalog-db` (ready)                                                               |
+| Serviço      | Checks registrados                                                                                                            |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Gateway      | Nenhum: só diz que o processo do Gateway responde, nada sobre os serviços atrás                                               |
+| Catalog      | `catalog-db` (ready)                                                                                                          |
 | Order        | `order-db` (ready); `order-outbox` (só em `/health`, Degraded se houver evento represado > 30 s); MassTransit (sem tag ready) |
-| Notification | MassTransit/RabbitMQ (ready): sem broker, o serviço não está pronto                |
+| Notification | MassTransit/RabbitMQ (ready): sem broker, o serviço não está pronto                                                           |
 
 ## Contratos
 
@@ -93,15 +93,16 @@ Espelhados em [`src/types/api.ts`](../src/types/api.ts). Pontos que afetam as te
    painel deve mostrar isso como sinal indireto, e "desconhecido" quando o Notification não
    responde — nunca deduzir pelo Gateway.
 4. **Dashboard:** "pendentes" e "concluídos" não existem no domínio. Os indicadores reais são
-   pedidos `Created` e `Cancelled`, contados sobre as páginas carregadas (sem total no backend).
+   pedidos `Created` e `Cancelled`. Sem total no backend, a contagem exige ler as listagens
+   inteiras (o painel lê até 1.000 registros de cada e marca o total como mínimo acima disso).
    "Baixo estoque" é calculável a partir de `stockQuantity`, com limite definido no frontend.
 5. **Acompanhamento do pedido:** o backend não persiste histórico de eventos nem expõe o outbox.
-   - *Pedido criado*: confirmado pela existência do pedido.
-   - *Estoque validado*: confirmado implicitamente (o pedido só é gravado se passou na validação).
-     *Reservado* não acontece.
-   - *Evento publicado*: não há confirmação por pedido. O máximo é o `/health` do Order
+   - _Pedido criado_: confirmado pela existência do pedido.
+   - _Estoque validado_: confirmado implicitamente (o pedido só é gravado se passou na validação).
+     _Reservado_ não acontece.
+   - _Evento publicado_: não há confirmação por pedido. O máximo é o `/health` do Order
      (outbox em dia ou com eventos represados), que é global.
-   - *Notificação processada*: confirmável cruzando `orderId` em `/api/notifications`, enquanto a
+   - _Notificação processada_: confirmável cruzando `orderId` em `/api/notifications`, enquanto a
      instância do Notification não reiniciar.
 6. **Busca de produtos** só pode ser local, sobre a página carregada.
 
