@@ -110,5 +110,3 @@ export interface PageQuery {
   page?: number
   pageSize?: number
 }
-
-export const MAX_PAGE_SIZE = 100

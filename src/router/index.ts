@@ -17,10 +17,23 @@ const pages: RouteRecordRaw[] = [
     meta: { title: 'Dashboard' },
   },
   {
+    // Grupo: o título vira o item "Catálogo" da trilha, com link para a listagem.
     path: 'catalog',
-    name: 'catalog',
-    component: () => import('@/modules/catalog/views/ProductListView.vue'),
     meta: { title: 'Catálogo' },
+    children: [
+      {
+        path: '',
+        name: 'catalog',
+        component: () => import('@/modules/catalog/views/ProductListView.vue'),
+      },
+      {
+        path: ':id',
+        name: 'product-detail',
+        component: () => import('@/modules/catalog/views/ProductDetailView.vue'),
+        props: true,
+        meta: { title: 'Produto' },
+      },
+    ],
   },
   {
     path: 'orders',

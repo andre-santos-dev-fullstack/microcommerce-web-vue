@@ -1,12 +1,23 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import type { StockLevel } from '@/config/catalog'
 import type { OrderStatus } from '@/types/api'
 import type { HealthState } from '@/types/health'
 import type { Tone } from '@/types/ui'
-import { healthLabels, healthTones, orderStatusLabels, orderStatusTones } from '@/utils/status'
+import {
+  healthLabels,
+  healthTones,
+  orderStatusLabels,
+  orderStatusTones,
+  stockLevelLabels,
+  stockLevelTones,
+} from '@/utils/status'
 
-type BadgeProps = { kind: 'order'; value: OrderStatus } | { kind: 'health'; value: HealthState }
+type BadgeProps =
+  | { kind: 'order'; value: OrderStatus }
+  | { kind: 'health'; value: HealthState }
+  | { kind: 'stock'; value: StockLevel }
 
 const props = defineProps<BadgeProps>()
 
@@ -17,6 +28,8 @@ function resolveBadge(): { label: string; tone: Tone } {
       return { label: orderStatusLabels[props.value], tone: orderStatusTones[props.value] }
     case 'health':
       return { label: healthLabels[props.value], tone: healthTones[props.value] }
+    case 'stock':
+      return { label: stockLevelLabels[props.value], tone: stockLevelTones[props.value] }
   }
 }
 

@@ -1,3 +1,4 @@
+import type { StockLevel } from '@/config/catalog'
 import type { OrderStatus } from '@/types/api'
 import type { HealthState } from '@/types/health'
 import type { Tone } from '@/types/ui'
@@ -12,6 +13,18 @@ export const orderStatusLabels: Record<OrderStatus, string> = {
 export const orderStatusTones: Record<OrderStatus, Tone> = {
   Created: 'accent',
   Cancelled: 'danger',
+}
+
+export const stockLevelLabels: Record<StockLevel, string> = {
+  out: 'Sem estoque',
+  low: 'Estoque baixo',
+  ok: 'Em estoque',
+}
+
+export const stockLevelTones: Record<StockLevel, Tone> = {
+  out: 'danger',
+  low: 'warning',
+  ok: 'success',
 }
 
 export const healthLabels: Record<HealthState, string> = {

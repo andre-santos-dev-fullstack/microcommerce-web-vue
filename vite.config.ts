@@ -16,7 +16,10 @@ export default defineConfig(({ mode }) => {
   // Negócio (/api/products, /api/orders) vai direto ao API Gateway, que tem CORS para :5173.
   // Health checks e /api/notifications só existem nos serviços, que não estão no Gateway nem têm
   // CORS. Localmente o Vite os repassa: /_services/catalog/health → CATALOG_SERVICE_URL/health.
+  // O Gateway também pode passar pelo proxy (VITE_API_BASE_URL=/_services/gateway), para rodar o
+  // painel numa porta fora do CORS dele. Opcional: por padrão, a chamada é direta.
   const services: Record<string, string | undefined> = {
+    gateway: env.GATEWAY_PROXY_URL,
     catalog: env.CATALOG_SERVICE_URL,
     order: env.ORDER_SERVICE_URL,
     notification: env.NOTIFICATION_SERVICE_URL,

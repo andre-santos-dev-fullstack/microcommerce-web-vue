@@ -5,8 +5,25 @@ Painel administrativo para testar e demonstrar o
 backend de microserviços em .NET: catálogo, pedidos, notificações e saúde dos serviços.
 
 > Em construção. Concluídas: Etapa 0 (backend analisado em
-> [docs/analise-backend.md](docs/analise-backend.md)) e Etapa 1 (layout e design system). Em
-> desenvolvimento, a vitrine dos componentes fica em http://localhost:5173/dev/ui.
+> [docs/analise-backend.md](docs/analise-backend.md)), Etapa 1 (layout e design system) e Etapa 2
+> (catálogo). Em desenvolvimento, a vitrine dos componentes fica em http://localhost:5173/dev/ui.
+
+## Telas
+
+### Catálogo (`/catalog`, `/catalog/:id`)
+
+Listagem paginada, cadastro, edição (nome, descrição e preço), ajuste de estoque, consulta de
+disponibilidade e exclusão com confirmação. Estoque igual ou abaixo de 5 é destacado como baixo.
+
+Adaptações ao contrato do Catalog Service:
+
+- **Paginação sem total.** A API devolve só o array. O painel mostra anterior/próxima e, quando a
+  página vem cheia, pergunta pelo primeiro registro da página seguinte para saber se ela existe.
+- **Busca local.** A API não filtra por nome; a busca vale para a página carregada.
+- **Estoque separado.** `PUT /api/products/{id}` não altera estoque; o ajuste usa
+  `PUT /api/products/{id}/stock`, que substitui a quantidade (não soma).
+- **Disponibilidade** consulta o mesmo endpoint que o Order Service usa ao validar um pedido, e não
+  reserva nada.
 
 ## Design system
 
@@ -60,6 +77,16 @@ Para mudar só na sua máquina, crie `.env.local`.
 
 Health checks e notificações não passam pelo Gateway, e os serviços não têm CORS; por isso o Vite
 os repassa em `/_services/<serviço>`. Detalhes em [docs/analise-backend.md](docs/analise-backend.md).
+
+Se a porta 5173 estiver ocupada, o painel pode rodar em outra passando também o Gateway pelo proxy
+(fora do CORS dele). Em `.env.local`:
+
+```
+GATEWAY_PROXY_URL=http://localhost:5000
+VITE_API_BASE_URL=/_services/gateway
+```
+
+e então `npx vite --port 5180`.
 
 ## Licença
 
