@@ -37,8 +37,10 @@ export class ApiError extends Error {
   readonly fieldErrors: Readonly<Record<string, string[]>>
   /** 422 do Order Service: motivos da recusa, um por item. */
   readonly reasons: readonly string[]
+  /** Corpo em texto puro, quando não é ProblemDetails (ex.: "Unhealthy" de um health check). */
+  readonly rawBody: string | undefined
 
-  constructor(status: number | undefined, problem: ProblemDetails | undefined) {
+  constructor(status: number | undefined, problem: ProblemDetails | undefined, rawBody?: string) {
     const kind = kindFromStatus(status)
 
     // Só `detail` é texto do backend em português. `title` de 400 de modelo e de 404 vem em inglês
@@ -50,6 +52,7 @@ export class ApiError extends Error {
     this.kind = kind
     this.status = status
     this.traceId = problem?.traceId
+    this.rawBody = rawBody
 
     const errors = problem?.errors
     this.reasons = Array.isArray(errors) ? errors : []

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ArrowLeft, Ban, FileX } from '@lucide/vue'
-import { computed, ref, shallowRef, watch } from 'vue'
+import { ArrowLeft, Ban, FileX, Pause, Play, RefreshCw } from '@lucide/vue'
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import AppButton from '@/components/common/AppButton.vue'
@@ -9,27 +9,30 @@ import AppDataTable from '@/components/common/AppDataTable.vue'
 import AppEmptyState from '@/components/common/AppEmptyState.vue'
 import AppLoading from '@/components/common/AppLoading.vue'
 import AppStatusBadge from '@/components/common/AppStatusBadge.vue'
-import { isCanceled, useLatestRequest } from '@/composables/useLatestRequest'
-import { ApiError, isApiError } from '@/services/apiError'
-import type { Order } from '@/types/api'
 import type { TableColumn } from '@/types/ui'
 import { formatCurrency, formatDateTime, formatNumber, shortId } from '@/utils/format'
 
+import OrderTimeline from '../components/OrderTimeline.vue'
 import { useOrderCancel } from '../composables/useOrderCancel'
-import { orderService } from '../services/orderService'
+import { useOrderTracking } from '../composables/useOrderTracking'
 
 const props = defineProps<{ id: string }>()
 
-const request = useLatestRequest()
-
-const order = shallowRef<Order | null>(null)
-const loading = ref(true)
-const error = shallowRef<ApiError | null>(null)
+const { order, orderError, steps, complete, polling, intervalMs, setOrder } = useOrderTracking(
+  () => props.id,
+)
 
 const cancel = useOrderCancel((updated) => {
-  if (updated) order.value = updated
-  else void load()
+  if (updated) setOrder(updated)
+  else void polling.refresh()
 })
+
+const intervalLabel = `${formatNumber(intervalMs / 1000)} s`
+
+const timeFormatter = new Intl.DateTimeFormat('pt-BR', { timeStyle: 'medium' })
+const lastUpdate = computed(() =>
+  polling.lastRunAt.value ? timeFormatter.format(polling.lastRunAt.value) : null,
+)
 
 const columns: TableColumn[] = [
   { key: 'productName', label: 'Produto' },
@@ -42,31 +45,10 @@ const columns: TableColumn[] = [
 const rows = computed(
   () => order.value?.items.map((item) => ({ ...item, id: item.productId })) ?? [],
 )
-
-async function load(): Promise<void> {
-  const signal = request.start()
-  loading.value = true
-  error.value = null
-
-  try {
-    order.value = await orderService.getById(props.id, signal)
-  } catch (caught) {
-    if (isCanceled(caught)) return
-    if (!isApiError(caught)) throw caught
-    order.value = null
-    error.value = caught
-  } finally {
-    if (!signal.aborted) loading.value = false
-  }
-}
-
-watch(() => props.id, load, { immediate: true })
 </script>
 
 <template>
-  <AppLoading v-if="loading && !order" />
-
-  <div v-else-if="error?.kind === 'notFound'" class="card">
+  <div v-if="orderError?.kind === 'notFound'" class="card">
     <AppEmptyState
       :icon="FileX"
       title="Pedido não encontrado"
@@ -76,12 +58,17 @@ watch(() => props.id, load, { immediate: true })
     </AppEmptyState>
   </div>
 
-  <div v-else-if="error" class="alert alert-danger d-flex flex-wrap align-items-center gap-3">
-    <span class="flex-grow-1">{{ error.message }}</span>
-    <AppButton size="sm" variant="light" @click="load">Tentar de novo</AppButton>
+  <div
+    v-else-if="orderError && !order"
+    class="alert alert-danger d-flex flex-wrap align-items-center gap-3"
+  >
+    <span class="flex-grow-1">{{ orderError.message }}</span>
+    <AppButton size="sm" variant="light" @click="polling.refresh">Tentar de novo</AppButton>
   </div>
 
-  <template v-else-if="order">
+  <AppLoading v-else-if="!order" />
+
+  <template v-else>
     <header class="page-header">
       <div class="min-w-0">
         <RouterLink :to="{ name: 'orders' }" class="back-link">
@@ -102,6 +89,65 @@ watch(() => props.id, load, { immediate: true })
         Cancelar pedido
       </AppButton>
     </header>
+
+    <section class="card mb-5">
+      <div class="card-header tracking-header">
+        <div class="min-w-0">
+          <h2 class="h6 mb-0">Acompanhamento</h2>
+          <p class="tracking-status" aria-live="polite">
+            <template v-if="complete"
+              >Todas as etapas confirmadas; atualização automática encerrada.</template
+            >
+            <template v-else-if="polling.active.value">
+              Atualiza a cada {{ intervalLabel
+              }}<template v-if="lastUpdate"> · última às {{ lastUpdate }}</template>
+            </template>
+            <template v-else>Atualização automática pausada.</template>
+          </p>
+        </div>
+        <div class="d-flex gap-2">
+          <AppButton
+            v-if="!complete"
+            size="sm"
+            variant="light"
+            :icon="polling.active.value ? Pause : Play"
+            @click="polling.active.value ? polling.stop() : polling.start()"
+          >
+            {{ polling.active.value ? 'Pausar' : 'Retomar' }}
+          </AppButton>
+          <AppButton
+            size="sm"
+            variant="light"
+            :icon="RefreshCw"
+            :loading="polling.running.value"
+            @click="polling.refresh"
+          >
+            Atualizar
+          </AppButton>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div v-if="orderError" class="alert alert-warning py-2 small" role="status">
+          A última atualização falhou: {{ orderError.message }} Os dados abaixo são da consulta
+          anterior.
+        </div>
+
+        <div v-if="order.cancelledAt" class="alert alert-light border py-2 small">
+          Cancelado em {{ formatDateTime(order.cancelledAt) }}. O cancelamento não publica evento
+          nem gera notificação; as etapas abaixo são da criação do pedido.
+        </div>
+
+        <OrderTimeline :steps="steps" />
+
+        <!-- Sai quando o backend expuser o histórico de eventos do pedido (docs/analise-backend.md). -->
+        <p class="tracking-note">
+          O backend não guarda o histórico de eventos do pedido. Cada etapa mostra o estado
+          conhecido agora e de onde ele vem; “sinal indireto” e “sem confirmação” não são sucesso
+          garantido.
+        </p>
+      </div>
+    </section>
 
     <div class="detail-grid">
       <section class="card">
@@ -180,6 +226,28 @@ watch(() => props.id, load, { immediate: true })
   @include media-up(lg) {
     grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr);
   }
+}
+
+.tracking-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+}
+
+.tracking-status {
+  margin: 2px 0 0;
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+}
+
+.tracking-note {
+  padding-top: $space-4;
+  margin: $space-5 0 0;
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+  border-top: $border-width solid $color-border;
 }
 
 .order-total {

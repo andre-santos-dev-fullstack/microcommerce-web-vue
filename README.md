@@ -6,8 +6,8 @@ backend de microserviços em .NET: catálogo, pedidos, notificações e saúde d
 
 > Em construção. Concluídas: Etapa 0 (backend analisado em
 > [docs/analise-backend.md](docs/analise-backend.md)), Etapa 1 (layout e design system), Etapa 2
-> (catálogo) e Etapa 3 (pedidos). Em desenvolvimento, a vitrine dos componentes fica em
-> http://localhost:5173/dev/ui.
+> (catálogo), Etapa 3 (pedidos) e Etapa 4 (acompanhamento do pedido). Em desenvolvimento, a
+> vitrine dos componentes fica em http://localhost:5173/dev/ui.
 
 ## Telas
 
@@ -41,6 +41,29 @@ quantidades, detalhe com itens e total, e cancelamento com confirmação.
 - **Consulta por ID:** a API exige o ID completo; o resumo de 8 caracteres só é resolvido entre os
   pedidos da página atual.
 - **Cancelamento:** não publica evento nem mexe em estoque (o pedido nunca reservou estoque).
+
+### Acompanhamento do pedido (`/orders/:id`)
+
+O detalhe do pedido mostra quatro etapas, cada uma com o estado e a fonte da informação. O backend
+não guarda histórico de eventos, então nenhuma etapa aparece como concluída sem confirmação:
+
+| Etapa                  | Confirmado quando                                         | Fonte                                  |
+| ---------------------- | --------------------------------------------------------- | -------------------------------------- |
+| Pedido criado          | o pedido existe                                           | Order Service                          |
+| Estoque validado       | o pedido existe (só é gravado após validar no Catalog)    | regra da criação; não há reserva       |
+| Evento publicado       | a notificação do pedido existe                            | Notification Service                   |
+| Notificação processada | `/api/notifications` tem um registro com o `orderId`      | Notification Service                   |
+
+Sem confirmação, a etapa mostra o que se sabe: **sinal indireto** (outbox do Order Service em dia,
+um sinal geral do serviço), **atenção** (eventos represados no outbox há mais de 30 s),
+**aguardando** (dentro do tempo esperado) ou **sem confirmação** (não há como saber, por exemplo
+porque o registro de notificações, em memória, se perdeu num reinício).
+
+- **Polling:** a cada `VITE_ORDER_POLLING_INTERVAL_MS` (padrão 5 s), com consultas em sequência e
+  sem sobreposição. Pode ser pausado. Para sozinho quando todas as etapas são confirmadas, ao sair
+  da tela (requisições em andamento são canceladas) e enquanto a aba do navegador está oculta.
+- **Relógio:** a idade do pedido é calculada com o relógio do Order Service (cabeçalho `Date` do
+  health check), não o do navegador, porque containers e VMs podem estar com a hora diferente.
 
 ## Design system
 

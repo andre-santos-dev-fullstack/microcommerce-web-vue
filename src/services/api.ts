@@ -7,9 +7,10 @@ import { ApiError } from './apiError'
 
 function toApiError(error: unknown): ApiError {
   if (isAxiosError<ProblemDetails>(error)) {
-    const data = error.response?.data
-    const problem = data && typeof data === 'object' ? data : undefined
-    return new ApiError(error.response?.status, problem)
+    const data: unknown = error.response?.data
+    const problem = data && typeof data === 'object' ? (data as ProblemDetails) : undefined
+    const rawBody = typeof data === 'string' ? data : undefined
+    return new ApiError(error.response?.status, problem, rawBody)
   }
   return new ApiError(undefined, undefined)
 }
@@ -37,6 +38,6 @@ export const gatewayApi = create(env.apiBaseUrl, 15_000)
 
 /**
  * Serviços internos via proxy do Vite (/_services/<nome>): health checks e notificações, que o
- * Gateway não expõe. Timeout curto: health check lento conta como indisponível.
+ * Gateway não expõe. Timeout curto: o painel não fica preso esperando um serviço travado.
  */
 export const servicesApi = create(env.servicesPrefix, 5_000)
