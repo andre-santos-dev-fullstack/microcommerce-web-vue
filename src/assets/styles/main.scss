@@ -1,3 +1,5 @@
-// Ponto de entrada dos estilos. Os tokens da identidade visual e o tema do Bootstrap entram na
-// Etapa 1; por enquanto, o Bootstrap padrão.
-@import 'bootstrap/scss/bootstrap';
+// Estilos globais: Bootstrap já com os tokens aplicados, depois os ajustes da aplicação.
+// Estilos de componente ficam no próprio componente (scoped), lendo os mesmos tokens.
+@use 'theme';
+@use 'base';
+@use 'lists';

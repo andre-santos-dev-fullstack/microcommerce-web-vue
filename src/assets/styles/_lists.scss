@@ -1,0 +1,72 @@
+// Padrões das telas de listagem (projetos, tarefas): barra de filtros, ações por linha e rodapé
+// com paginação. Globais porque a mesma estrutura se repete em cada módulo.
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.list-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  padding: $space-4 $space-5;
+
+  // Larguras flexíveis, sem tamanho fixo: quando a barra quebra, os campos dividem cada linha por
+  // igual em vez de deixar um select sozinho ou com o texto cortado.
+  &__search {
+    flex: 2 1 16rem;
+  }
+
+  &__select {
+    flex: 1 1 11rem;
+  }
+}
+
+.list-footer {
+  padding: $space-3 $space-5;
+  background: $color-surface;
+  border-top: $border-width solid $color-border;
+}
+
+.row-actions {
+  display: inline-flex;
+  gap: $space-1;
+}
+
+.row-action {
+  padding: $space-1 $space-2;
+  color: $color-text-secondary;
+  border-radius: $radius-sm;
+
+  &:hover:not(:disabled) {
+    color: $color-text;
+    background: $gray-100;
+  }
+
+  &--danger:hover:not(:disabled) {
+    color: $color-danger;
+    background: $red-50;
+  }
+
+  &:disabled {
+    color: $gray-300;
+  }
+}
+
+.row-title {
+  font-weight: $font-weight-medium;
+  color: $color-text;
+}
+
+a.row-title:hover {
+  color: $color-primary;
+}
+
+.row-subtitle {
+  display: -webkit-box;
+  max-width: 36rem;
+  margin: 2px 0 0;
+  overflow: hidden;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+}

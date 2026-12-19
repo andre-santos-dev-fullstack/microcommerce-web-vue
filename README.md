@@ -4,8 +4,21 @@ Painel administrativo para testar e demonstrar o
 [MicroCommerce Lite](https://github.com/andre-santos-dev-fullstack/microcommerce-observability),
 backend de microserviços em .NET: catálogo, pedidos, notificações e saúde dos serviços.
 
-> Em construção. Etapa 0 concluída: projeto configurado e backend analisado em
-> [docs/analise-backend.md](docs/analise-backend.md).
+> Em construção. Concluídas: Etapa 0 (backend analisado em
+> [docs/analise-backend.md](docs/analise-backend.md)) e Etapa 1 (layout e design system). Em
+> desenvolvimento, a vitrine dos componentes fica em http://localhost:5173/dev/ui.
+
+## Design system
+
+Tokens em [`src/assets/styles/_tokens.scss`](src/assets/styles/_tokens.scss), único lugar com
+valores literais de estilo: coral como cor principal, teal como secundária, neutros e tons
+semânticos (pares fundo/texto com contraste AA). O Bootstrap é compilado com esses tokens
+([`_theme.scss`](src/assets/styles/_theme.scss)), e os componentes leem os mesmos valores via
+`@use '@/assets/styles/tokens'`.
+
+Componentes comuns em `src/components`: `AppSidebar`, `AppTopbar`, `AppBreadcrumb`,
+`AppDataTable`, `AppModal`, `AppConfirmDialog`, `AppToast` (com a store `toast`), `AppLoading`,
+`AppStatusBadge` (status do pedido e saúde do serviço), `AppEmptyState` e `AppButton`.
 
 ## Tecnologias
 

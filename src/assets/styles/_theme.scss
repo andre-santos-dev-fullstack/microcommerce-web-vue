@@ -1,0 +1,73 @@
+// Bootstrap com os tokens da identidade. As variáveis abaixo substituem os padrões !default dele
+// antes do import, então classes como .btn-primary e .text-bg-secondary já saem na paleta.
+@use 'tokens' as t;
+
+$primary: t.$color-primary;
+$secondary: t.$color-secondary;
+$success: t.$color-success;
+$warning: t.$color-warning;
+$danger: t.$color-danger;
+$info: t.$color-info;
+$light: t.$gray-100;
+$dark: t.$gray-900;
+
+$body-bg: t.$color-bg;
+$body-color: t.$color-text;
+$body-secondary-color: t.$color-text-secondary;
+$body-tertiary-color: t.$color-text-muted;
+$border-color: t.$color-border;
+$link-color: t.$color-primary;
+$link-hover-color: t.$color-primary-hover;
+$link-decoration: none;
+$link-hover-decoration: underline;
+
+$font-family-sans-serif: t.$font-family-sans;
+$font-family-monospace: t.$font-family-mono;
+$font-size-base: t.$font-size-base;
+$font-size-sm: t.$font-size-sm;
+$font-size-lg: t.$font-size-lg;
+$line-height-base: t.$line-height-base;
+$headings-font-weight: t.$font-weight-semibold;
+$headings-color: t.$color-text;
+
+$border-radius: t.$radius-md;
+$border-radius-sm: t.$radius-sm;
+$border-radius-lg: t.$radius-lg;
+$border-radius-xl: t.$radius-xl;
+$border-radius-pill: t.$radius-pill;
+
+$box-shadow-sm: t.$shadow-sm;
+$box-shadow: t.$shadow-md;
+$box-shadow-lg: t.$shadow-lg;
+
+$grid-breakpoints: t.$breakpoints;
+
+$input-focus-border-color: t.$coral-300;
+$input-btn-focus-box-shadow: t.$focus-ring;
+$input-placeholder-color: t.$gray-400;
+$form-label-font-weight: t.$font-weight-medium;
+$form-label-margin-bottom: t.$space-1;
+
+$btn-font-weight: t.$font-weight-medium;
+$btn-padding-x: t.$space-4;
+
+$card-border-color: t.$color-border;
+$card-cap-bg: t.$color-surface;
+$card-box-shadow: t.$shadow-sm;
+
+$table-cell-padding-y: t.$space-3;
+$table-cell-padding-x: t.$space-4;
+$table-th-font-weight: t.$font-weight-semibold;
+
+$modal-content-border-radius: t.$radius-lg;
+$modal-content-box-shadow-sm-up: t.$shadow-lg;
+$modal-backdrop-opacity: 0.4;
+
+$badge-font-weight: t.$font-weight-medium;
+$badge-border-radius: t.$radius-pill;
+
+$breadcrumb-margin-bottom: 0;
+$breadcrumb-divider-color: t.$gray-400;
+$breadcrumb-active-color: t.$color-text;
+
+@import 'bootstrap/scss/bootstrap';

@@ -1,0 +1,16 @@
+@use 'sass:map';
+@use 'tokens' as *;
+
+/// A partir do breakpoint (mobile first), como `media-breakpoint-up` do Bootstrap.
+@mixin media-up($name) {
+  @media (min-width: map.get($breakpoints, $name)) {
+    @content;
+  }
+}
+
+/// Abaixo do breakpoint.
+@mixin media-down($name) {
+  @media (max-width: map.get($breakpoints, $name) - 0.02px) {
+    @content;
+  }
+}

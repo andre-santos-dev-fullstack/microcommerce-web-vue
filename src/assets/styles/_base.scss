@@ -1,0 +1,81 @@
+@use 'tokens' as *;
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+.h1 {
+  font-size: $font-size-2xl;
+}
+
+h2,
+.h2 {
+  font-size: $font-size-xl;
+}
+
+:focus-visible {
+  outline: 2px solid $color-primary;
+  outline-offset: 2px;
+}
+
+// Bootstrap já desenha o anel de foco em botões e campos; evita o contorno duplicado.
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible {
+  outline: none;
+}
+
+.card {
+  box-shadow: $shadow-sm;
+}
+
+// Cabeçalho das páginas: título à esquerda, ações à direita (quebra em telas estreitas).
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space-4;
+  margin-bottom: $space-6;
+}
+
+// Permite que texto longo encolha dentro de flex/grid (com text-overflow).
+.min-w-0 {
+  min-width: 0;
+}
+
+// Lista "rótulo: valor" no rodapé de um card (detalhes do projeto, perfil).
+.detail-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: $space-4;
+  padding: $space-4 $space-5;
+  margin: 0;
+  border-top: $border-width solid $color-border;
+
+  dt {
+    margin-bottom: $space-1;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-medium;
+    color: $color-text-muted;
+  }
+
+  dd {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
